@@ -1,0 +1,14 @@
+arquivo,verdadeiro,previsto,confianca,fonte
+data/processed/test/100_reais/reconhecedor-de-cedulas-real-v1_000118.jpg,100_reais,10_reais,0.822,reconhecedor-de-cedulas-real-v1
+data/processed/test/10_reais/brazilian-currency-v12_000169.jpg,10_reais,5_reais,0.508,brazilian-currency-v12
+data/processed/test/10_reais/reconhecedor-de-cedulas-real-v1_000170.jpg,10_reais,5_reais,0.698,reconhecedor-de-cedulas-real-v1
+data/processed/test/10_reais/reconhecedor-de-cedulas-real-v1_000172.jpg,10_reais,20_reais,0.539,reconhecedor-de-cedulas-real-v1
+data/processed/test/10_reais/reconhecedor-de-cedulas-real-v1_000192.jpg,10_reais,200_reais,0.430,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000241.jpg,200_reais,5_reais,0.787,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000273.jpg,200_reais,5_reais,0.685,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000274.jpg,200_reais,5_reais,0.493,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000275.jpg,200_reais,10_reais,0.491,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000277.jpg,200_reais,5_reais,0.764,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000280.jpg,200_reais,5_reais,0.990,reconhecedor-de-cedulas-real-v1
+data/processed/test/200_reais/reconhecedor-de-cedulas-real-v1_000281.jpg,200_reais,5_reais,0.737,reconhecedor-de-cedulas-real-v1
+data/processed/test/2_reais/reconhecedor-de-cedulas-real-v1_000429.jpg,2_reais,5_reais,1.000,reconhecedor-de-cedulas-real-v1

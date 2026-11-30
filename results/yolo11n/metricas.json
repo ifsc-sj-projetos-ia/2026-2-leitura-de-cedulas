@@ -1,0 +1,132 @@
+{
+  "pesos": "modelos/yolo11n.pt",
+  "split": "test",
+  "n": 655,
+  "acuracia": 0.9801526717557252,
+  "f1_macro": 0.9752043201082508,
+  "f1_por_classe": {
+    "2_reais": 0.9937888198757764,
+    "5_reais": 0.9528795811518325,
+    "10_reais": 0.9647058823529412,
+    "20_reais": 0.9940119760479041,
+    "50_reais": 1.0,
+    "100_reais": 0.9965156794425087,
+    "200_reais": 0.9245283018867925
+  },
+  "por_fonte": {
+    "brazilian-currency-v12": {
+      "n": 144,
+      "acuracia": 0.9930555555555556
+    },
+    "reconhecedor-de-cedulas-real-v1": {
+      "n": 440,
+      "acuracia": 0.9727272727272728
+    },
+    "reconhecimento-de-real-v2": {
+      "n": 71,
+      "acuracia": 1.0
+    }
+  },
+  "curva_limiar": [
+    {
+      "limiar": 0.0,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.05,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.1,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.15,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.2,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.25,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.3,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.35,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.4,
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9801526717557252
+    },
+    {
+      "limiar": 0.45,
+      "cobertura": 0.9984732824427481,
+      "acuracia_quando_fala": 0.981651376146789
+    },
+    {
+      "limiar": 0.5,
+      "cobertura": 0.9938931297709923,
+      "acuracia_quando_fala": 0.9846390168970814
+    },
+    {
+      "limiar": 0.55,
+      "cobertura": 0.9877862595419847,
+      "acuracia_quando_fala": 0.9876352395672334
+    },
+    {
+      "limiar": 0.6,
+      "cobertura": 0.9877862595419847,
+      "acuracia_quando_fala": 0.9876352395672334
+    },
+    {
+      "limiar": 0.65,
+      "cobertura": 0.9862595419847329,
+      "acuracia_quando_fala": 0.9876160990712074
+    },
+    {
+      "limiar": 0.7,
+      "cobertura": 0.983206106870229,
+      "acuracia_quando_fala": 0.9906832298136646
+    },
+    {
+      "limiar": 0.75,
+      "cobertura": 0.9786259541984733,
+      "acuracia_quando_fala": 0.9921996879875195
+    },
+    {
+      "limiar": 0.8,
+      "cobertura": 0.9694656488549618,
+      "acuracia_quando_fala": 0.9952755905511811
+    },
+    {
+      "limiar": 0.85,
+      "cobertura": 0.9648854961832061,
+      "acuracia_quando_fala": 0.9968354430379747
+    },
+    {
+      "limiar": 0.9,
+      "cobertura": 0.9618320610687023,
+      "acuracia_quando_fala": 0.9968253968253968
+    },
+    {
+      "limiar": 0.95,
+      "cobertura": 0.9541984732824428,
+      "acuracia_quando_fala": 0.9968
+    }
+  ]
+}

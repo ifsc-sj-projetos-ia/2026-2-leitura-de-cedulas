@@ -112,6 +112,11 @@ o que reforça que o limiar sozinho não elimina o risco.
 
 **Análise de erros** (matrizes em `results/*/matriz_confusao.png`, imagens erradas em `results/*/erros.csv`):
 
+<p>
+  <img src="results/yolo11n/matriz_confusao.png" width="380" alt="Matriz de confusão do YOLO11n">
+  <img src="results/yolo11n/limiar.png" width="380" alt="Cobertura e acurácia por limiar de confiança">
+</p>
+
 - **Baseline (só cor):** os erros seguem a paleta das notas — R$2 → R$100 (12 erros; as duas são azuis),
   R$50 → R$20 (14; laranja × amarelo) e R$5 → R$10 (11; lilás × vermelho-rosado). Confirma que a cor é uma pista
   forte, mas ambígua.
@@ -119,6 +124,10 @@ o que reforça que o limiar sozinho não elimina o risco.
   as demais trocas são isoladas (R$10 → R$5 ×2, R$10 → R$20, R$10 → R$200, R$200 → R$10, R$100 → R$10, R$2 → R$5).
   Hipóteses: R$200 é a classe com menos exemplos (212 no treino) e tem tons acinzentados/arroxeados próximos aos
   do R$5. O YOLO11s erra o mesmo par (5 vezes).
+- **Os erros não são aleatórios:** 12 dos 13 vêm do dataset _Reconhecedor de Cédulas_, e os 7 de R$200 são
+  arquivos quase consecutivos (`…_000273` a `…_000281`), ou seja, provavelmente a mesma sessão de fotos
+  (mesma nota, luz ou fundo). O modelo falha num _tipo_ de foto, não em notas de R$200 em geral — mais um
+  motivo para testar com fotos próprias variadas.
 - **Próximo passo:** mais fotos de R$200 (inclusive nas fotos próprias) e olhar as imagens do `erros.csv`
   para ver se são versos, recortes parciais ou fotos escuras.
 
