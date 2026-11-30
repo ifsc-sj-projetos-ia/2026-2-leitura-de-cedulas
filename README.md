@@ -29,6 +29,7 @@ do que não falar nada**.
 | [Reconhecedor de Cédulas - Real](https://universe.roboflow.com/anagirelli-alunos-utfpr-edu-br/reconhecedor-de-cedulas-real) (v1, CC BY 4.0) | 2.478 imagens, 7 valores × frente/verso, sem augmentation | treino/val/teste |
 | [Reconhecimento de Real](https://universe.roboflow.com/gabriel-pereira-aakjt/reconhecimento-de-real) (v2, CC BY 4.0) | 622 imagens, 7 valores × frente/verso + moedas | treino/val/teste |
 | [Brazilian currency](https://universe.roboflow.com/elainesilva/brazilian-currency) (v12, CC BY 4.0) | 1.694 imagens (~565 originais com augmentation ×3), 7 valores + moedas | treino/val/teste |
+| [Wikimedia Commons](data/teste_externo/CREDITOS.md) (`data/teste_externo/`, CC BY-SA 4.0 e domínio público) | 33 imagens da 2ª família (frente e verso), outra fonte e outro estilo (scans e fotos de mesa) | **só teste externo** |
 | Fotos próprias (`data/proprias/`) | fotos de celular de notas reais, várias condições de luz/fundo | treino/val/teste ou só teste |
 
 Os três datasets são de detecção (caixas) e exportados redimensionados para 640×640 com

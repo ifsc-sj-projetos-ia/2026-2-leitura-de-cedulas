@@ -3,6 +3,7 @@
 Entradas:
     data/raw/<dataset>/      datasets baixados pelo baixar_roboflow.py
     data/proprias/<valor>/   suas fotos (veja data/proprias/README.md)
+    data/teste_externo/<valor>/  imagens de outra fonte (Wikimedia Commons), sempre só no teste
 
 Saída:
     data/processed/{train,val,test}/<classe>/*.jpg   formato do Ultralytics (classificação)
@@ -157,6 +158,15 @@ def remover_duplicadas(amostras: list[Amostra]) -> list[Amostra]:
     return unicas
 
 
+def remover_vazamento(teste: list[Amostra], treino: list[Amostra], distancia_max: int = 6) -> list[Amostra]:
+    """Tira do teste externo qualquer imagem quase igual (dHash) a uma do treino/validação."""
+    hashes = [dhash(a.carregar()) for a in treino]
+    limpas = [a for a in teste if all(bin(dhash(a.carregar()) ^ h).count("1") > distancia_max for h in hashes)]
+    if len(limpas) < len(teste):
+        print(f"Teste externo: {len(teste) - len(limpas)} imagens removidas por serem quase iguais a imagens de treino")
+    return limpas
+
+
 def dividir_por_grupo(
     amostras: list[Amostra], proporcoes=(0.7, 0.15, 0.15), semente: int = 42
 ) -> dict[str, list[Amostra]]:
@@ -211,6 +221,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--raw", default="data/raw")
     parser.add_argument("--proprias", default="data/proprias")
+    parser.add_argument("--externo", default="data/teste_externo")
     parser.add_argument("--saida", default="data/processed")
     parser.add_argument("--semente", type=int, default=42)
     parser.add_argument(
@@ -242,6 +253,11 @@ def main() -> None:
         splits["test"] += proprias
     else:
         splits = dividir_por_grupo(externas + proprias, semente=args.semente)
+
+    if Path(args.externo).exists():
+        print(f"Lendo {args.externo}")
+        externo = ler_pastas(Path(args.externo), "wikimedia", lambda c: f"wikimedia/{c.parent.name}/{c.stem}")
+        splits["test"] += remover_vazamento(externo, splits["train"] + splits["val"])
 
     salvar(splits, Path(args.saida))
     resumo(splits)
