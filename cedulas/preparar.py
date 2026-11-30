@@ -133,8 +133,13 @@ def grupo_propria(caminho: Path) -> str:
     return f"proprias/{caminho.parent.name}/{cedula}"
 
 
-def dhash(img: Image.Image, tamanho: int = 8) -> int:
-    """Hash perceptual simples para remover imagens duplicadas entre datasets."""
+def dhash(img: Image.Image, tamanho: int = 16) -> int:
+    """Hash perceptual (256 bits) para achar a mesma foto repetida.
+
+    Com 8x8 (64 bits) o hash só capta o layout, que é igual em todas as cédulas:
+    uma nota de R$100 ficava a 3 bits de uma de R$10. Com 16x16 a mesma foto fica a
+    1-2 bits e fotos diferentes da mesma nota a 6 ou mais.
+    """
     cinza = img.convert("L").resize((tamanho + 1, tamanho), Image.Resampling.BILINEAR)
     px = list(cinza.getdata())
     bits = 0
@@ -145,29 +150,37 @@ def dhash(img: Image.Image, tamanho: int = 8) -> int:
     return bits
 
 
+DISTANCIA_DUPLICATA = 5  # bits de diferença (em 256) até os quais duas imagens são a mesma foto
+
+
+def _hashes(amostras: list[Amostra]) -> list[int]:
+    return [dhash(a.carregar()) for a in amostras]
+
+
 def remover_duplicadas(amostras: list[Amostra]) -> list[Amostra]:
-    vistos = {}
+    """Remove a mesma foto repetida (dentro de um dataset ou entre datasets), comparando só na mesma classe."""
+    hashes = _hashes(amostras)
+    mantidos_por_classe = defaultdict(list)
     unicas = []
-    for a in amostras:
-        h = (dhash(a.carregar()), a.classe)
-        if h in vistos:
+    for a, h in zip(amostras, hashes):
+        if any((h ^ outro).bit_count() <= DISTANCIA_DUPLICATA for outro in mantidos_por_classe[a.classe]):
             continue
-        vistos[h] = a
+        mantidos_por_classe[a.classe].append(h)
         unicas.append(a)
     print(f"Duplicadas removidas: {len(amostras) - len(unicas)}")
     return unicas
 
 
-def remover_vazamento(teste: list[Amostra], treino: list[Amostra], distancia_max: int = 6) -> list[Amostra]:
-    """Tira do teste externo qualquer imagem quase igual (dHash) a uma do treino/validação."""
-    hashes = [dhash(a.carregar()) for a in treino]
-    limpas = []
-    for a in teste:
-        h_teste = dhash(a.carregar())
-        if all(bin(h_teste ^ h).count("1") > distancia_max for h in hashes):
-            limpas.append(a)
+def remover_vazamento(teste: list[Amostra], treino: list[Amostra]) -> list[Amostra]:
+    """Tira do teste externo qualquer imagem que seja a mesma foto de uma do treino/validação."""
+    hashes_treino = _hashes(treino)
+    limpas = [
+        a
+        for a, h in zip(teste, _hashes(teste))
+        if all((h ^ outro).bit_count() > DISTANCIA_DUPLICATA for outro in hashes_treino)
+    ]
     if len(limpas) < len(teste):
-        print(f"Teste externo: {len(teste) - len(limpas)} imagens removidas por serem quase iguais a imagens de treino")
+        print(f"Teste externo: {len(teste) - len(limpas)} imagens removidas por já estarem no treino/validação")
     return limpas
 
 
