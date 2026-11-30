@@ -124,7 +124,7 @@ o que reforça que o limiar sozinho não elimina o risco.
   as demais trocas são isoladas (R$10 → R$5 ×2, R$10 → R$20, R$10 → R$200, R$200 → R$10, R$100 → R$10, R$2 → R$5).
   Hipóteses: R$200 é a classe com menos exemplos (212 no treino) e tem tons acinzentados/arroxeados próximos aos
   do R$5. O YOLO11s erra o mesmo par (5 vezes).
-- **Os erros não são aleatórios:** 12 dos 13 vêm do dataset _Reconhecedor de Cédulas_, e os 7 de R$200 são
+- **Os erros não são aleatórios:** 12 dos 13 vêm do dataset _Reconhecedor de Cédulas_, e 6 dos 7 erros de R$200 são
   arquivos quase consecutivos (`…_000273` a `…_000281`), ou seja, provavelmente a mesma sessão de fotos
   (mesma nota, luz ou fundo). O modelo falha num _tipo_ de foto, não em notas de R$200 em geral — mais um
   motivo para testar com fotos próprias variadas.
