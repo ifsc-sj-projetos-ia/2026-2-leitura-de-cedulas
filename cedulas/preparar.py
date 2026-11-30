@@ -161,7 +161,11 @@ def remover_duplicadas(amostras: list[Amostra]) -> list[Amostra]:
 def remover_vazamento(teste: list[Amostra], treino: list[Amostra], distancia_max: int = 6) -> list[Amostra]:
     """Tira do teste externo qualquer imagem quase igual (dHash) a uma do treino/validação."""
     hashes = [dhash(a.carregar()) for a in treino]
-    limpas = [a for a in teste if all(bin(dhash(a.carregar()) ^ h).count("1") > distancia_max for h in hashes)]
+    limpas = []
+    for a in teste:
+        h_teste = dhash(a.carregar())
+        if all(bin(h_teste ^ h).count("1") > distancia_max for h in hashes):
+            limpas.append(a)
     if len(limpas) < len(teste):
         print(f"Teste externo: {len(teste) - len(limpas)} imagens removidas por serem quase iguais a imagens de treino")
     return limpas
