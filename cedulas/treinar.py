@@ -1,8 +1,8 @@
 """Fine-tuning de um classificador YOLO (Ultralytics) pré-treinado no ImageNet.
 
 Uso (no Colab, com GPU):
-    python -m cedulas.treinar --modelo yolo11n-cls.pt --epocas 30 --nome yolo11n
-    python -m cedulas.treinar --modelo yolo11s-cls.pt --epocas 30 --nome yolo11s
+    python -m cedulas.treinar --modelo yolo11n-cls.pt --epocas 15 --nome yolo11n
+    python -m cedulas.treinar --modelo yolo11s-cls.pt --epocas 15 --nome yolo11s
 
 O melhor peso é copiado para modelos/<nome>.pt.
 """
@@ -16,7 +16,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dados", default="data/processed")
     parser.add_argument("--modelo", default="yolo11n-cls.pt")
-    parser.add_argument("--epocas", type=int, default=30)
+    parser.add_argument("--epocas", type=int, default=15)
     parser.add_argument("--imgsz", type=int, default=224)
     parser.add_argument("--batch", type=int, default=32)
     parser.add_argument("--nome", default="yolo11n")
@@ -38,7 +38,8 @@ def main() -> None:
         exist_ok=True,
         seed=args.semente,
         deterministic=True,
-        patience=10,
+        patience=5,
+        cache="ram",  # lê o disco uma vez só: bem mais rápido no Colab
         device=args.dispositivo,
         # Augmentation pensada para o problema:
         hsv_h=0.0,  # NÃO mudar a matiz: a cor é uma das pistas principais do valor
