@@ -6,8 +6,9 @@ VALORES = [2, 5, 10, 20, 50, 100, 200]
 CLASSES = [f"{v}_reais" for v in VALORES]
 
 # Abaixo deste nível de confiança o app não fala um valor: pede para tentar de novo.
-# Calibrado com a curva cobertura x acurácia gerada pelo avaliar.py.
-LIMIAR_CONFIANCA = 0.80
+# Escolhido na curva cobertura x acurácia do avaliar.py (YOLO11n, teste): fala em 96,5% das
+# fotos e acerta 99,7% delas; acima disso não há ganho de acurácia.
+LIMIAR_CONFIANCA = 0.85
 
 _POR_EXTENSO = {
     "dois": 2,

@@ -49,18 +49,43 @@ Licença CC BY 4.0: uso livre com atribuição aos autores (links acima).
    no mesmo split. Sem isso, o modelo vê "a mesma foto" no treino e no teste e a métrica fica inflada.
 5. **Manifest** — `data/processed/manifest.csv` registra origem, fonte, grupo e split de cada imagem.
 
-> _Preencher após rodar:_ tabela com a contagem por classe e por split (o `preparar.py` imprime).
+Resultado (sem fotos próprias ainda): 4.746 recortes de notas → 543 duplicatas removidas → **4.203 imagens**.
+
+| Classe | Treino | Validação | Teste |
+|---|---|---|---|
+| R$2 | 404 | 82 | 81 |
+| R$5 | 441 | 97 | 91 |
+| R$10 | 378 | 76 | 86 |
+| R$20 | 383 | 81 | 83 |
+| R$50 | 490 | 113 | 114 |
+| R$100 | 619 | 121 | 144 |
+| R$200 | 212 | 51 | 56 |
+| **Total** | **2.927** | **621** | **655** |
+
+R$200 é a classe minoritária (nota mais nova e que menos circula).
 
 ## 3. Modelo e resultados
 
-| Modelo | Ideia | Acurácia | F1 macro | Acurácia nas fotos próprias |
-|---|---|---|---|---|
-| Baseline: histograma HSV + regressão logística | só a cor da nota | — | — | — |
-| YOLO11n-cls (fine-tuning, ImageNet) | CNN leve, roda em celular | — | — | — |
-| YOLO11s-cls (fine-tuning, ImageNet) | CNN maior | — | — | — |
-| YOLO11n-cls treinado só com Roboflow | mede mudança de domínio | — | — | — |
+Conjunto de teste: 655 imagens, nunca vistas no treino (split agrupado). GPU T4 no Colab, 15 épocas, semente 42.
 
-_Preencher com `results/*/metricas.json`._
+| Modelo | Ideia | Acurácia | F1 macro | Tempo de treino |
+|---|---|---|---|---|
+| Baseline: histograma HSV + regressão logística | só a cor da nota | 79,1% | 0,778 | segundos |
+| **YOLO11n-cls** (fine-tuning, ImageNet) — **usado no app** | CNN leve (~1,6 M parâmetros) | **98,0%** | **0,975** | ~5 min |
+| YOLO11s-cls (fine-tuning, ImageNet) | CNN ~3× maior | 98,0% | 0,977 | ~6 min |
+| YOLO11n-cls treinado só com Roboflow → teste nas fotos próprias | mede mudança de domínio | _pendente: faltam as fotos próprias_ | | |
+
+**Acurácia do YOLO11n por fonte:** Brazilian currency 99,3% (n=144) · Reconhecedor de Cédulas 97,3% (n=440) ·
+Reconhecimento de Real 100% (n=71).
+
+**Leitura dos resultados**
+
+- A cor sozinha já acerta 79%, mas a rede neural reduz o erro de 21% para 2%: ela usa forma, números e
+  desenhos, não só a cor.
+- O YOLO11s não ganhou do YOLO11n (mesma acurácia, F1 0,002 maior). Com dados deste tamanho o modelo
+  menor basta, e ele é mais rápido — foi o escolhido para o app.
+- **Cuidado:** os 98% medem fotos _do mesmo tipo_ dos datasets públicos (boa luz, nota inteira). O teste
+  que importa para o usuário real é nas fotos próprias, que ainda serão coletadas.
 
 **Por que classificação e não detecção?** O usuário enquadra uma nota por vez;
 classificar a imagem inteira é mais simples, mais rápido e precisa de menos dados.
@@ -71,11 +96,31 @@ apagamento aleatório (`erasing`) simula dedos cobrindo a nota; brilho/saturaç�
 para simular iluminação.
 
 **Limiar de confiança:** `results/<modelo>/limiar.png` mostra, para cada limiar, quantas
-leituras o app fala (cobertura) e a acurácia entre elas. O limiar do app
-(`LIMIAR_CONFIANCA` em `cedulas/classes.py`) é escolhido nessa curva.
+leituras o app fala (cobertura) e a acurácia entre elas. Para o YOLO11n:
 
-**Análise de erros:** `results/<modelo>/erros.csv` e a matriz de confusão. _Preencher: quais pares
-de notas mais se confundem e por quê._
+| Limiar | Fala um valor em | Acerta quando fala |
+|---|---|---|
+| 0 (sempre fala) | 100% | 98,0% |
+| 0,50 | 99,4% | 98,5% |
+| 0,70 | 98,3% | 99,1% |
+| **0,85 (escolhido)** | **96,5%** | **99,7%** |
+| 0,95 | 95,4% | 99,7% |
+
+Com 0,85 o app deixa de falar em 3,5% das fotos (pede para tentar de novo) e o erro cai de 2% para 0,3%.
+Acima disso não há ganho: os 2 erros restantes têm confiança ≥ 0,95 — o modelo erra "com certeza",
+o que reforça que o limiar sozinho não elimina o risco.
+
+**Análise de erros** (matrizes em `results/*/matriz_confusao.png`, imagens erradas em `results/*/erros.csv`):
+
+- **Baseline (só cor):** os erros seguem a paleta das notas — R$2 → R$100 (12 erros; as duas são azuis),
+  R$50 → R$20 (14; laranja × amarelo) e R$5 → R$10 (11; lilás × vermelho-rosado). Confirma que a cor é uma pista
+  forte, mas ambígua.
+- **YOLO11n:** 13 erros em 655. O principal é **R$200 → R$5** (6 de 56 notas de R$200, recall 88%);
+  as demais trocas são isoladas (R$10 → R$5 ×2, R$10 → R$20, R$10 → R$200, R$200 → R$10, R$100 → R$10, R$2 → R$5).
+  Hipóteses: R$200 é a classe com menos exemplos (212 no treino) e tem tons acinzentados/arroxeados próximos aos
+  do R$5. O YOLO11s erra o mesmo par (5 vezes).
+- **Próximo passo:** mais fotos de R$200 (inclusive nas fotos próprias) e olhar as imagens do `erros.csv`
+  para ver se são versos, recortes parciais ou fotos escuras.
 
 ## 4. Como executar
 

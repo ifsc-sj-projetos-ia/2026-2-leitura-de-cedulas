@@ -33,6 +33,9 @@ CSS = """
 #identificar { font-size: 1.6rem; min-height: 4.5rem; }
 """
 
+# O Gradio 6 tirou o css do Blocks e passou para o launch()
+GRADIO_6 = int(gr.__version__.split(".")[0]) >= 6
+
 
 def criar_app(leitor: Leitor) -> gr.Blocks:
     def identificar(imagem):
@@ -42,7 +45,7 @@ def criar_app(leitor: Leitor) -> gr.Blocks:
         probs = {k.replace("_reais", " reais"): v for k, v in leitura.probabilidades.items()}
         return frase_para_falar(leitura.classe), probs
 
-    with gr.Blocks(title="Leitor de cédulas", css=CSS) as app:
+    with gr.Blocks(title="Leitor de cédulas", **({} if GRADIO_6 else {"css": CSS})) as app:
         gr.Markdown("# Leitor de cédulas\nFotografe a nota inteira, de perto e com boa luz. O valor é falado em voz alta.")
         imagem = gr.Image(
             sources=["upload", "webcam"],  # no celular, "upload" abre a câmera traseira nativa
@@ -70,7 +73,8 @@ def main() -> None:
     parser.add_argument("--compartilhar", action="store_true", help="gera link HTTPS para abrir no celular")
     args = parser.parse_args()
 
-    criar_app(Leitor(args.pesos, args.limiar)).launch(share=args.compartilhar)
+    app = criar_app(Leitor(args.pesos, args.limiar))
+    app.launch(share=args.compartilhar, **({"css": CSS} if GRADIO_6 else {}))
 
 
 if __name__ == "__main__":
