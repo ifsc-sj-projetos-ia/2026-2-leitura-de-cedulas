@@ -212,6 +212,7 @@ cedulas/
   baseline.py         histograma HSV + regressão logística
   treinar.py          fine-tuning YOLO11-cls
   avaliar.py          métricas, matriz de confusão, curva de limiar, erros
+  robustez.py         teste de robustez simulado (desfoque, luz, rotação, oclusão, corte, JPEG)
   inferencia.py       carrega o modelo e lê uma imagem
   app.py              demo Gradio com voz
 configs/datasets.yaml
