@@ -30,7 +30,7 @@ do que não falar nada**.
 | [Reconhecimento de Real](https://universe.roboflow.com/gabriel-pereira-aakjt/reconhecimento-de-real) (v2, CC BY 4.0) | 622 imagens, 7 valores × frente/verso + moedas | treino/val/teste |
 | [Brazilian currency](https://universe.roboflow.com/elainesilva/brazilian-currency) (v12, CC BY 4.0) | 1.694 imagens (~565 originais com augmentation ×3), 7 valores + moedas | treino/val/teste |
 | [Wikimedia Commons](data/teste_externo/CREDITOS.md) (`data/teste_externo/`, CC BY-SA 4.0 e domínio público) | 33 imagens da 2ª família (frente e verso), outra fonte e outro estilo (scans e fotos de mesa) | **só teste externo** |
-| Fotos próprias (`data/proprias/`) | fotos de celular de notas reais, várias condições de luz/fundo | treino/val/teste ou só teste |
+| _Fotos próprias de celular_ (`data/proprias/`) | **não coletadas nesta versão** — o código já aceita (ver [protocolo](data/proprias/README.md)) | próximo passo |
 
 Os três datasets são de detecção (caixas) e exportados redimensionados para 640×640 com
 "stretch", o que distorce a proporção da nota; o recorte herda essa distorção. As moedas são descartadas.
@@ -55,7 +55,7 @@ Licença CC BY 4.0: uso livre com atribuição aos autores (links acima).
    no mesmo split. Sem isso, o modelo vê "a mesma foto" no treino e no teste e a métrica fica inflada.
 5. **Manifest** — `data/processed/manifest.csv` registra origem, fonte, grupo e split de cada imagem.
 
-Resultado (sem fotos próprias ainda): 4.746 recortes de notas → 481 duplicatas removidas → **4.265 imagens**
+Resultado: 4.746 recortes de notas → 481 duplicatas removidas → **4.265 imagens**
 do Roboflow, mais 31 do teste externo (33 baixadas, 2 removidas por já estarem no treino).
 
 | Classe | Treino | Validação | Teste (Roboflow + externo) |
@@ -81,7 +81,6 @@ GPU T4 no Colab, 15 épocas, semente 42.
 | Baseline: histograma HSV + regressão logística | só a cor da nota | 80,9% | 0,793 | — |
 | **YOLO11n-cls** (fine-tuning, ImageNet) — **usado no app** | CNN leve (~1,6 M parâmetros) | **97,5%** | **0,972** | **96,8%** (30/31) |
 | YOLO11s-cls (fine-tuning, ImageNet) | CNN ~3× maior | 97,2% | 0,969 | 93,5% (29/31) |
-| YOLO11n-cls → fotos próprias de celular | mede o uso real | _pendente: faltam as fotos próprias_ | | |
 
 **Acurácia do YOLO11n por fonte:** Brazilian currency 99,3% (n=149) · Reconhecedor de Cédulas 96,6% (n=442) ·
 Reconhecimento de Real 100% (n=63) · Wikimedia 96,8% (n=31).
@@ -99,7 +98,8 @@ no teste**. O `preparar.py` remove as que forem a mesma foto de alguma do treino
 - O YOLO11s não ganhou do YOLO11n (inclusive foi pior no teste externo). Com dados deste tamanho o modelo
   menor basta, e ele é mais rápido — foi o escolhido para o app.
 - **Cuidado:** nem o teste externo é igual ao uso real (celular na mão, luz ruim, nota amassada, enquadramento
-  ruim). Esse teste depende das fotos próprias, que ainda serão coletadas.
+  ruim). O teste de robustez abaixo simula essas condições; o teste com fotos reais de celular **não foi feito**
+  nesta versão (ver limitações).
 
 **Por que classificação e não detecção?** O usuário enquadra uma nota por vez;
 classificar a imagem inteira é mais simples, mais rápido e precisa de menos dados.
@@ -124,6 +124,31 @@ Com 0,85 o app deixa de falar em 2,8% das fotos (pede para tentar de novo) e os 
 Subir mais rende pouco: vários erros têm confiança ≥ 0,95 (até 0,999) — o modelo erra "com certeza",
 o que mostra que o limiar sozinho **não** elimina o risco de falar um valor errado.
 
+**Teste de robustez (simulado)** — `cedulas/robustez.py`. As 685 imagens de teste passam por 6 degradações
+em 3 intensidades, e o YOLO11n é avaliado de novo (limiar 0,85). **É uma simulação**, não substitui fotos reais.
+
+<img src="results/robustez/robustez.png" width="760" alt="Acurácia por tipo e intensidade de degradação">
+
+| Degradação | Leve | Médio | Forte |
+|---|---|---|---|
+| Desfoque (raio 1 / 2 / 4 px) | 96,4% | 92,0% | 82,2% |
+| Pouca luz (brilho ×0,6 / ×0,4 / ×0,25) | 97,4% | 97,2% | 91,1% |
+| Rotação (15° / 30° / 45°) | 98,4% | 95,3% | 83,8% |
+| Dedo na frente (10% / 20% / 30% da nota) | 97,2% | 95,0% | 90,9% |
+| Nota cortada (80% / 60% / 40% visível) | 97,4% | 93,9% | 80,0% |
+| JPEG ruim (qualidade 30 / 15 / 5) | 97,4% | 95,5% | 63,9% |
+
+_Acurácia se o app sempre falasse; sem degradação: 97,5%. Cobertura e acurácia com limiar em `results/robustez/robustez.json`._
+
+- **Degradações leves e médias quase não afetam o modelo** (≥ 92%), e com o limiar a acurácia quando fala fica
+  ≥ 95,9% em todos os casos médios.
+- **Pouca luz é onde o limiar funciona melhor:** mesmo com brilho ×0,25 o app fala em 87% das fotos e acerta 98,5%.
+- **Casos fortes são perigosos:** com desfoque forte, rotação de 45° ou só 40% da nota visível, o app ainda fala
+  em 74–79% das fotos e acerta só ~90%; com JPEG muito ruim, fala em 62% e acerta 76%. O limiar reduz, mas não
+  resolve — o modelo continua confiante em imagens ruins.
+- **Implicação de projeto:** antes de classificar, checar a qualidade da foto (nitidez, nota inteira no quadro) e
+  pedir outra foto quando estiver ruim, em vez de depender só da confiança do modelo.
+
 **Análise de erros** (matrizes em `results/*/matriz_confusao.png`, imagens erradas em `results/*/erros.csv`):
 
 <p>
@@ -141,7 +166,7 @@ o que mostra que o limiar sozinho **não** elimina o risco de falar um valor err
   arquivos vizinhos (5 erros de R$200 em `…_000264`–`…_000272`; 3 de R$5 em `…_000587`–`…_000589`, todos com
   confiança ≥ 0,998) — provavelmente a mesma sessão de fotos (mesma nota, luz ou fundo). O modelo falha em
   _tipos_ de foto, não num valor de nota em geral.
-- **Próximo passo:** mais fotos de R$200 e R$5 em condições variadas (inclusive nas fotos próprias) e abrir as
+- **Próximo passo:** mais fotos de R$200 e R$5 em condições variadas e abrir as
   imagens do `erros.csv` para ver se são versos, recortes parciais ou fotos escuras.
 
 ## 4. Como executar
@@ -165,6 +190,7 @@ python -m cedulas.preparar                  # -> data/processed/
 python -m cedulas.baseline                  # -> results/baseline/
 python -m cedulas.treinar --nome yolo11n    # -> modelos/yolo11n.pt  (lento sem GPU)
 python -m cedulas.avaliar --pesos modelos/yolo11n.pt --nome yolo11n
+python -m cedulas.robustez --pesos modelos/yolo11n.pt   # -> results/robustez/
 python -m cedulas.app --pesos modelos/yolo11n.pt --compartilhar
 pytest                                      # testes de rótulos e do split
 ```
@@ -189,7 +215,8 @@ cedulas/
   inferencia.py       carrega o modelo e lê uma imagem
   app.py              demo Gradio com voz
 configs/datasets.yaml
-data/proprias/        suas fotos (não versionadas) + protocolo de coleta
+data/proprias/        protocolo para coletar fotos de celular (próximo passo)
+data/teste_externo/   31+2 imagens do Wikimedia Commons, só teste (créditos em CREDITOS.md)
 docs/relatorio.md     escopo, requisitos e análise ética
 notebooks/            notebook do Colab
 modelos/              pesos treinados (não versionados)
@@ -205,14 +232,19 @@ Resumo — detalhes em [docs/relatorio.md](docs/relatorio.md):
 - Dados públicos têm viés para notas novas, bem iluminadas e fundo limpo; notas gastas,
   rasgadas e a primeira família do Real são sub-representadas.
 - Erro silencioso é o pior caso: por isso o limiar de confiança e a resposta "não consegui identificar".
-- Não foi testado com usuários cegos — isso é o próximo passo mais importante.
+- **Não foi testado com fotos reais de celular em uso** (nota na mão, luz ruim, nota amassada). O teste externo
+  usa outra fonte, mas são scans e fotos de mesa; o teste de robustez é simulado.
+- Não foi testado com usuários cegos.
 
 ## 7. Próximos passos
 
+- **Coletar fotos de celular** seguindo o [protocolo](data/proprias/README.md) e medir a acurácia nelas
+  (o `preparar.py` já aceita `--proprias-so-teste`).
 - Testes com pessoas cegas (ex.: associações locais) para validar o fluxo de uso.
 - Modo contínuo (lê sozinho enquanto a câmera está aberta, sem precisar tocar em botões).
 - Exportar para TFLite/ONNX e rodar 100% offline no celular.
 - Classe "não é nota" para evitar leituras de outros objetos.
+- Checagem de qualidade da foto (desfoque, nota cortada) antes de classificar, motivada pelo teste de robustez.
 
 ## Licença
 

@@ -1,0 +1,129 @@
+{
+  "limiar": 0.85,
+  "n": 685,
+  "original": {
+    "acuracia": 0.9751824817518249,
+    "cobertura": 0.9722627737226277,
+    "acuracia_quando_fala": 0.984984984984985
+  },
+  "desfoque": [
+    {
+      "acuracia": 0.9635036496350365,
+      "cobertura": 0.9664233576642336,
+      "acuracia_quando_fala": 0.9758308157099698,
+      "nivel": "raio 1 px"
+    },
+    {
+      "acuracia": 0.9197080291970803,
+      "cobertura": 0.9182481751824818,
+      "acuracia_quando_fala": 0.958664546899841,
+      "nivel": "raio 2 px"
+    },
+    {
+      "acuracia": 0.8218978102189781,
+      "cobertura": 0.7912408759124088,
+      "acuracia_quando_fala": 0.9059040590405905,
+      "nivel": "raio 4 px"
+    }
+  ],
+  "pouca luz": [
+    {
+      "acuracia": 0.9737226277372263,
+      "cobertura": 0.962043795620438,
+      "acuracia_quando_fala": 0.9878603945371776,
+      "nivel": "brilho ×0.6"
+    },
+    {
+      "acuracia": 0.9722627737226277,
+      "cobertura": 0.9532846715328467,
+      "acuracia_quando_fala": 0.9908116385911179,
+      "nivel": "brilho ×0.4"
+    },
+    {
+      "acuracia": 0.910948905109489,
+      "cobertura": 0.8686131386861314,
+      "acuracia_quando_fala": 0.984873949579832,
+      "nivel": "brilho ×0.25"
+    }
+  ],
+  "rotação": [
+    {
+      "acuracia": 0.983941605839416,
+      "cobertura": 0.9737226277372263,
+      "acuracia_quando_fala": 0.9940029985007496,
+      "nivel": "15°"
+    },
+    {
+      "acuracia": 0.9532846715328467,
+      "cobertura": 0.8832116788321168,
+      "acuracia_quando_fala": 0.9768595041322314,
+      "nivel": "30°"
+    },
+    {
+      "acuracia": 0.8379562043795621,
+      "cobertura": 0.7605839416058394,
+      "acuracia_quando_fala": 0.9117082533589251,
+      "nivel": "45°"
+    }
+  ],
+  "dedo na frente": [
+    {
+      "acuracia": 0.9722627737226277,
+      "cobertura": 0.9693430656934306,
+      "acuracia_quando_fala": 0.9864457831325302,
+      "nivel": "10% coberto"
+    },
+    {
+      "acuracia": 0.9503649635036496,
+      "cobertura": 0.9094890510948905,
+      "acuracia_quando_fala": 0.9807383627608347,
+      "nivel": "20% coberto"
+    },
+    {
+      "acuracia": 0.9094890510948905,
+      "cobertura": 0.8262773722627738,
+      "acuracia_quando_fala": 0.9593639575971732,
+      "nivel": "30% coberto"
+    }
+  ],
+  "nota cortada": [
+    {
+      "acuracia": 0.9737226277372263,
+      "cobertura": 0.9562043795620438,
+      "acuracia_quando_fala": 0.9893129770992366,
+      "nivel": "80% visível"
+    },
+    {
+      "acuracia": 0.9386861313868613,
+      "cobertura": 0.8773722627737226,
+      "acuracia_quando_fala": 0.9816971713810316,
+      "nivel": "60% visível"
+    },
+    {
+      "acuracia": 0.8,
+      "cobertura": 0.7416058394160584,
+      "acuracia_quando_fala": 0.8996062992125984,
+      "nivel": "40% visível"
+    }
+  ],
+  "JPEG ruim": [
+    {
+      "acuracia": 0.9737226277372263,
+      "cobertura": 0.9591240875912409,
+      "acuracia_quando_fala": 0.9878234398782344,
+      "nivel": "qualidade 30"
+    },
+    {
+      "acuracia": 0.9547445255474453,
+      "cobertura": 0.9182481751824818,
+      "acuracia_quando_fala": 0.9825119236883942,
+      "nivel": "qualidade 15"
+    },
+    {
+      "acuracia": 0.6394160583941606,
+      "cobertura": 0.618978102189781,
+      "acuracia_quando_fala": 0.7594339622641509,
+      "nivel": "qualidade 5"
+    }
+  ]
+}
