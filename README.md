@@ -44,49 +44,62 @@ Licença CC BY 4.0: uso livre com atribuição aos autores (links acima).
    `normalizar_rotulo()` converte tudo para a classe canônica e descarta moedas/centavos.
 2. **Recorte** — datasets de detecção viram classificação recortando cada nota anotada (com 5% de margem;
    caixas < 32 px são descartadas).
-3. **Deduplicação** — hash perceptual (dHash) remove a mesma foto repetida em datasets diferentes.
+3. **Deduplicação** — hash perceptual (dHash 16×16, 256 bits) remove a mesma foto repetida, dentro de um
+   dataset ou entre datasets. **Lição aprendida:** a primeira versão usava dHash 8×8 (64 bits), que só capta o
+   layout — igual em todas as cédulas. Uma nota de R$100 ficava a 3 bits de uma de R$10, então a deduplicação
+   jogava fora fotos legítimas (543 removidas, contra 481 agora) e a checagem de vazamento do teste externo
+   descartava 30 de 33 imagens. Com 256 bits, a mesma foto fica a 1–2 bits e fotos diferentes a 6 ou mais
+   (limite usado: 5).
 4. **Split agrupado e estratificado** (70/15/15) — cópias aumentadas do Roboflow
    (`foto_jpg.rf.<hash>.jpg`) e fotos da mesma cédula física (`n03_...`) ficam sempre
    no mesmo split. Sem isso, o modelo vê "a mesma foto" no treino e no teste e a métrica fica inflada.
 5. **Manifest** — `data/processed/manifest.csv` registra origem, fonte, grupo e split de cada imagem.
 
-Resultado (sem fotos próprias ainda): 4.746 recortes de notas → 543 duplicatas removidas → **4.203 imagens**.
+Resultado (sem fotos próprias ainda): 4.746 recortes de notas → 481 duplicatas removidas → **4.265 imagens**
+do Roboflow, mais 31 do teste externo (33 baixadas, 2 removidas por já estarem no treino).
 
-| Classe | Treino | Validação | Teste |
+| Classe | Treino | Validação | Teste (Roboflow + externo) |
 |---|---|---|---|
-| R$2 | 404 | 82 | 81 |
-| R$5 | 441 | 97 | 91 |
-| R$10 | 378 | 76 | 86 |
-| R$20 | 383 | 81 | 83 |
-| R$50 | 490 | 113 | 114 |
-| R$100 | 619 | 121 | 144 |
-| R$200 | 212 | 51 | 56 |
-| **Total** | **2.927** | **621** | **655** |
+| R$2 | 400 | 90 | 86 |
+| R$5 | 449 | 96 | 103 |
+| R$10 | 382 | 78 | 87 |
+| R$20 | 385 | 80 | 92 |
+| R$50 | 514 | 104 | 117 |
+| R$100 | 618 | 138 | 140 |
+| R$200 | 229 | 48 | 60 |
+| **Total** | **2.977** | **634** | **685** (654 + 31) |
 
 R$200 é a classe minoritária (nota mais nova e que menos circula).
 
 ## 3. Modelo e resultados
 
-Conjunto de teste: 655 imagens, nunca vistas no treino (split agrupado). GPU T4 no Colab, 15 épocas, semente 42.
+Conjunto de teste: 685 imagens nunca vistas no treino (split agrupado), sendo 31 de uma fonte externa.
+GPU T4 no Colab, 15 épocas, semente 42.
 
-| Modelo | Ideia | Acurácia | F1 macro | Tempo de treino |
+| Modelo | Ideia | Acurácia | F1 macro | Teste externo (Wikimedia, n=31) |
 |---|---|---|---|---|
-| Baseline: histograma HSV + regressão logística | só a cor da nota | 79,1% | 0,778 | segundos |
-| **YOLO11n-cls** (fine-tuning, ImageNet) — **usado no app** | CNN leve (~1,6 M parâmetros) | **98,0%** | **0,975** | ~5 min |
-| YOLO11s-cls (fine-tuning, ImageNet) | CNN ~3× maior | 98,0% | 0,977 | ~6 min |
-| YOLO11n-cls treinado só com Roboflow → teste nas fotos próprias | mede mudança de domínio | _pendente: faltam as fotos próprias_ | | |
+| Baseline: histograma HSV + regressão logística | só a cor da nota | 80,9% | 0,793 | — |
+| **YOLO11n-cls** (fine-tuning, ImageNet) — **usado no app** | CNN leve (~1,6 M parâmetros) | **97,5%** | **0,972** | **96,8%** (30/31) |
+| YOLO11s-cls (fine-tuning, ImageNet) | CNN ~3× maior | 97,2% | 0,969 | 93,5% (29/31) |
+| YOLO11n-cls → fotos próprias de celular | mede o uso real | _pendente: faltam as fotos próprias_ | | |
 
-**Acurácia do YOLO11n por fonte:** Brazilian currency 99,3% (n=144) · Reconhecedor de Cédulas 97,3% (n=440) ·
-Reconhecimento de Real 100% (n=71).
+**Acurácia do YOLO11n por fonte:** Brazilian currency 99,3% (n=149) · Reconhecedor de Cédulas 96,6% (n=442) ·
+Reconhecimento de Real 100% (n=63) · Wikimedia 96,8% (n=31).
+
+**Teste externo:** 33 imagens da 2ª família baixadas do [Wikimedia Commons](data/teste_externo/CREDITOS.md)
+(licenças CC BY-SA 4.0 e domínio público), escolhidas à mão (fora: 1ª família, recortes parciais, várias notas
+na foto). São de outra fonte e outro estilo — majoritariamente scans e fotos de mesa —, por isso entram **só
+no teste**. O `preparar.py` remove as que forem a mesma foto de alguma do treino (2 removidas).
 
 **Leitura dos resultados**
 
-- A cor sozinha já acerta 79%, mas a rede neural reduz o erro de 21% para 2%: ela usa forma, números e
+- A cor sozinha já acerta 81%, mas a rede neural reduz o erro de 19% para 2,5%: ela usa forma, números e
   desenhos, não só a cor.
-- O YOLO11s não ganhou do YOLO11n (mesma acurácia, F1 0,002 maior). Com dados deste tamanho o modelo
+- O modelo **generaliza para outra fonte**: 96,8% no Wikimedia, praticamente igual aos 97,5% gerais.
+- O YOLO11s não ganhou do YOLO11n (inclusive foi pior no teste externo). Com dados deste tamanho o modelo
   menor basta, e ele é mais rápido — foi o escolhido para o app.
-- **Cuidado:** os 98% medem fotos _do mesmo tipo_ dos datasets públicos (boa luz, nota inteira). O teste
-  que importa para o usuário real é nas fotos próprias, que ainda serão coletadas.
+- **Cuidado:** nem o teste externo é igual ao uso real (celular na mão, luz ruim, nota amassada, enquadramento
+  ruim). Esse teste depende das fotos próprias, que ainda serão coletadas.
 
 **Por que classificação e não detecção?** O usuário enquadra uma nota por vez;
 classificar a imagem inteira é mais simples, mais rápido e precisa de menos dados.
@@ -99,17 +112,17 @@ para simular iluminação.
 **Limiar de confiança:** `results/<modelo>/limiar.png` mostra, para cada limiar, quantas
 leituras o app fala (cobertura) e a acurácia entre elas. Para o YOLO11n:
 
-| Limiar | Fala um valor em | Acerta quando fala |
-|---|---|---|
-| 0 (sempre fala) | 100% | 98,0% |
-| 0,50 | 99,4% | 98,5% |
-| 0,70 | 98,3% | 99,1% |
-| **0,85 (escolhido)** | **96,5%** | **99,7%** |
-| 0,95 | 95,4% | 99,7% |
+| Limiar | Fala um valor em | Acerta quando fala | Erros restantes (de 685) |
+|---|---|---|---|
+| 0 (sempre fala) | 100% | 97,5% | 17 |
+| 0,50 | 99,7% | 97,8% | 15 |
+| 0,70 | 98,1% | 98,2% | 12 |
+| **0,85 (escolhido)** | **97,2%** | **98,5%** | **10** |
+| 0,95 | 95,0% | 98,9% | 7 |
 
-Com 0,85 o app deixa de falar em 3,5% das fotos (pede para tentar de novo) e o erro cai de 2% para 0,3%.
-Acima disso não há ganho: os 2 erros restantes têm confiança ≥ 0,95 — o modelo erra "com certeza",
-o que reforça que o limiar sozinho não elimina o risco.
+Com 0,85 o app deixa de falar em 2,8% das fotos (pede para tentar de novo) e os erros caem de 17 para 10.
+Subir mais rende pouco: vários erros têm confiança ≥ 0,95 (até 0,999) — o modelo erra "com certeza",
+o que mostra que o limiar sozinho **não** elimina o risco de falar um valor errado.
 
 **Análise de erros** (matrizes em `results/*/matriz_confusao.png`, imagens erradas em `results/*/erros.csv`):
 
@@ -118,19 +131,18 @@ o que reforça que o limiar sozinho não elimina o risco.
   <img src="results/yolo11n/limiar.png" width="380" alt="Cobertura e acurácia por limiar de confiança">
 </p>
 
-- **Baseline (só cor):** os erros seguem a paleta das notas — R$2 → R$100 (12 erros; as duas são azuis),
-  R$50 → R$20 (14; laranja × amarelo) e R$5 → R$10 (11; lilás × vermelho-rosado). Confirma que a cor é uma pista
-  forte, mas ambígua.
-- **YOLO11n:** 13 erros em 655. O principal é **R$200 → R$5** (6 de 56 notas de R$200, recall 88%);
-  as demais trocas são isoladas (R$10 → R$5 ×2, R$10 → R$20, R$10 → R$200, R$200 → R$10, R$100 → R$10, R$2 → R$5).
-  Hipóteses: R$200 é a classe com menos exemplos (212 no treino) e tem tons acinzentados/arroxeados próximos aos
-  do R$5. O YOLO11s erra o mesmo par (5 vezes).
-- **Os erros não são aleatórios:** 12 dos 13 vêm do dataset _Reconhecedor de Cédulas_, e 6 dos 7 erros de R$200 são
-  arquivos quase consecutivos (`…_000273` a `…_000281`), ou seja, provavelmente a mesma sessão de fotos
-  (mesma nota, luz ou fundo). O modelo falha num _tipo_ de foto, não em notas de R$200 em geral — mais um
-  motivo para testar com fotos próprias variadas.
-- **Próximo passo:** mais fotos de R$200 (inclusive nas fotos próprias) e olhar as imagens do `erros.csv`
-  para ver se são versos, recortes parciais ou fotos escuras.
+- **Baseline (só cor):** os erros seguem a paleta das notas — R$200 → R$2 (11 erros; cinza × azul-acinzentado),
+  R$10 → R$200 (11) e R$10 → R$5 (9), R$5 → R$10 (10), R$50 → R$20 (10; laranja × amarelo) e
+  R$20 → R$50 (9). A cor é uma pista forte, mas ambígua.
+- **YOLO11n:** 17 erros em 685, todos entre as notas de tons frios/arroxeados ou quentes vizinhas:
+  **R$200 → R$5** (6, incluindo o único erro no Wikimedia), **R$10 → R$5** (5), **R$5 → R$2** (3),
+  R$5 → R$10 (2) e R$50 → R$20 (1). O YOLO11s erra os mesmos pares principais.
+- **Os erros se concentram:** 15 dos 17 vêm do dataset _Reconhecedor de Cédulas_ e aparecem em blocos de
+  arquivos vizinhos (5 erros de R$200 em `…_000264`–`…_000272`; 3 de R$5 em `…_000587`–`…_000589`, todos com
+  confiança ≥ 0,998) — provavelmente a mesma sessão de fotos (mesma nota, luz ou fundo). O modelo falha em
+  _tipos_ de foto, não num valor de nota em geral.
+- **Próximo passo:** mais fotos de R$200 e R$5 em condições variadas (inclusive nas fotos próprias) e abrir as
+  imagens do `erros.csv` para ver se são versos, recortes parciais ou fotos escuras.
 
 ## 4. Como executar
 

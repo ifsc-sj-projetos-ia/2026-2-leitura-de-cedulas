@@ -1,132 +1,136 @@
 {
   "pesos": "modelos/yolo11s.pt",
   "split": "test",
-  "n": 655,
-  "acuracia": 0.9801526717557252,
-  "f1_macro": 0.9769611061009799,
+  "n": 685,
+  "acuracia": 0.9722627737226277,
+  "f1_macro": 0.9689431728945292,
   "f1_por_classe": {
-    "2_reais": 0.9813664596273292,
-    "5_reais": 0.9528795811518325,
-    "10_reais": 0.9700598802395209,
-    "20_reais": 0.9880952380952381,
+    "2_reais": 0.9828571428571429,
+    "5_reais": 0.9245283018867925,
+    "10_reais": 0.9349112426035503,
+    "20_reais": 0.9837837837837838,
     "50_reais": 1.0,
-    "100_reais": 0.9930555555555556,
-    "200_reais": 0.9532710280373832
+    "100_reais": 1.0,
+    "200_reais": 0.9565217391304348
   },
   "por_fonte": {
     "brazilian-currency-v12": {
-      "n": 144,
-      "acuracia": 0.9930555555555556
+      "n": 149,
+      "acuracia": 0.9865771812080537
     },
     "reconhecedor-de-cedulas-real-v1": {
-      "n": 440,
-      "acuracia": 0.9727272727272728
+      "n": 442,
+      "acuracia": 0.9660633484162896
     },
     "reconhecimento-de-real-v2": {
-      "n": 71,
+      "n": 63,
       "acuracia": 1.0
+    },
+    "wikimedia": {
+      "n": 31,
+      "acuracia": 0.9354838709677419
     }
   },
   "curva_limiar": [
     {
       "limiar": 0.0,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.05,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.1,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.15,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.2,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.25,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.3,
       "cobertura": 1.0,
-      "acuracia_quando_fala": 0.9801526717557252
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.35,
-      "cobertura": 0.9984732824427481,
-      "acuracia_quando_fala": 0.981651376146789
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.4,
-      "cobertura": 0.9954198473282443,
-      "acuracia_quando_fala": 0.9846625766871165
+      "cobertura": 1.0,
+      "acuracia_quando_fala": 0.9722627737226277
     },
     {
       "limiar": 0.45,
-      "cobertura": 0.9954198473282443,
-      "acuracia_quando_fala": 0.9846625766871165
+      "cobertura": 0.997080291970803,
+      "acuracia_quando_fala": 0.9736456808199122
     },
     {
       "limiar": 0.5,
-      "cobertura": 0.9954198473282443,
-      "acuracia_quando_fala": 0.9846625766871165
+      "cobertura": 0.9941605839416059,
+      "acuracia_quando_fala": 0.9750367107195301
     },
     {
       "limiar": 0.55,
-      "cobertura": 0.9954198473282443,
-      "acuracia_quando_fala": 0.9846625766871165
+      "cobertura": 0.9927007299270073,
+      "acuracia_quando_fala": 0.9764705882352941
     },
     {
       "limiar": 0.6,
-      "cobertura": 0.9938931297709923,
-      "acuracia_quando_fala": 0.9846390168970814
+      "cobertura": 0.9927007299270073,
+      "acuracia_quando_fala": 0.9764705882352941
     },
     {
       "limiar": 0.65,
-      "cobertura": 0.9877862595419847,
-      "acuracia_quando_fala": 0.9876352395672334
+      "cobertura": 0.9868613138686131,
+      "acuracia_quando_fala": 0.9792899408284024
     },
     {
       "limiar": 0.7,
-      "cobertura": 0.9847328244274809,
-      "acuracia_quando_fala": 0.9891472868217054
+      "cobertura": 0.983941605839416,
+      "acuracia_quando_fala": 0.9792284866468842
     },
     {
       "limiar": 0.75,
-      "cobertura": 0.9847328244274809,
-      "acuracia_quando_fala": 0.9891472868217054
+      "cobertura": 0.981021897810219,
+      "acuracia_quando_fala": 0.9821428571428571
     },
     {
       "limiar": 0.8,
-      "cobertura": 0.9801526717557252,
-      "acuracia_quando_fala": 0.9890965732087228
+      "cobertura": 0.981021897810219,
+      "acuracia_quando_fala": 0.9821428571428571
     },
     {
       "limiar": 0.85,
-      "cobertura": 0.9755725190839695,
-      "acuracia_quando_fala": 0.9937402190923318
+      "cobertura": 0.9781021897810219,
+      "acuracia_quando_fala": 0.982089552238806
     },
     {
       "limiar": 0.9,
-      "cobertura": 0.9709923664122138,
-      "acuracia_quando_fala": 0.9952830188679245
+      "cobertura": 0.9693430656934306,
+      "acuracia_quando_fala": 0.9864457831325302
     },
     {
       "limiar": 0.95,
-      "cobertura": 0.9603053435114504,
-      "acuracia_quando_fala": 0.9952305246422893
+      "cobertura": 0.9591240875912409,
+      "acuracia_quando_fala": 0.989345509893455
     }
   ]
 }
